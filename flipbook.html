@@ -104,7 +104,6 @@
       transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, filter 0.35s ease;
     }
 
-    /* Animations de page qui se tourne */
     .page-frame.turn-next-out {
       transform: rotateY(-82deg) skewY(-2deg);
       opacity: 0.25;
@@ -155,7 +154,6 @@
         inset 0 0 80px rgba(0, 0, 0, 0.45);
     }
 
-    /* Cadre cousu sur le cuir */
     .leather-cover::before {
       content: "";
       position: absolute;
@@ -289,6 +287,11 @@
 
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
+    .btn.muted {
+      opacity: 0.65;
+      border-style: dashed;
+    }
+
     .page-info {
       font-size: 14px;
       color: #d8cfc4;
@@ -317,18 +320,14 @@
     <button class="nav-arrow nav-prev" id="prevArrow" title="Page précédente">&#10094;</button>
 
     <div class="book-wrapper">
-      <!-- Spirale métallique -->
       <div class="spiral-binding" id="spiralBinding" aria-hidden="true"></div>
 
-      <!-- Page pivotante -->
       <div class="page-frame" id="pageFrame">
-        <!-- Couverture en vieux cuir (page 0) -->
         <div class="leather-cover" id="leatherCover" title="Cliquer pour ouvrir l'album">
           <div class="cover-title">ALBUM<br>PHOTO</div>
           <div class="cover-hint">Cliquez pour ouvrir</div>
         </div>
 
-        <!-- Vue PDF (pages 1 à N) -->
         <div class="pdf-page-view" id="pdfPageView">
           <div class="loader" id="loader">Chargement de l'album...</div>
           <canvas id="pdfCanvas"></canvas>
@@ -344,6 +343,7 @@
     <button class="btn" id="prevBtn">Précédent</button>
     <span class="page-info" id="pageInfo">Couverture</span>
     <button class="btn" id="nextBtn">Suivant</button>
+    <button class="btn" id="soundBtn" title="Activer/couper le bruit de page">Son : ON</button>
     <button class="btn" id="fullscreenBtn" title="Plein écran">Plein écran</button>
   </div>
 
@@ -363,6 +363,90 @@
       return encodeURI(raw);
     }
 
+    // --- Synthèse audio : bruit de passage de page / photo ---
+    let audioCtx = null;
+    let soundEnabled = true;
+    let noiseBuffer = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return null;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!noiseBuffer && audioCtx) {
+        const length = Math.floor(audioCtx.sampleRate * 0.6);
+        noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < length; i++) {
+          // Légère modulation granulaire pour rappeler le papier/carton photo
+          const grain = Math.sin(i * 0.045) * 0.15;
+          data[i] = (Math.random() * 2 - 1) * (0.85 + grain);
+        }
+      }
+      return audioCtx;
+    }
+
+    function playPageTurnSound(direction = 'next', isCover = false) {
+      if (!soundEnabled) return;
+      const ctxAudio = getAudioContext();
+      if (!ctxAudio || !noiseBuffer) return;
+
+      const now = ctxAudio.currentTime;
+      const duration = isCover ? 0.34 : 0.24;
+
+      // Couche 1 : froissement principal de la page/planche
+      const src = ctxAudio.createBufferSource();
+      src.buffer = noiseBuffer;
+
+      const filter = ctxAudio.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.value = isCover ? 0.9 : 1.35;
+      if (direction === 'next') {
+        filter.frequency.setValueAtTime(isCover ? 650 : 1200, now);
+        filter.frequency.exponentialRampToValueAtTime(isCover ? 1650 : 2800, now + duration * 0.55);
+        filter.frequency.exponentialRampToValueAtTime(520, now + duration);
+      } else {
+        filter.frequency.setValueAtTime(2500, now);
+        filter.frequency.exponentialRampToValueAtTime(900, now + duration);
+      }
+
+      const gain = ctxAudio.createGain();
+      const peak = isCover ? 0.38 : 0.26;
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(peak, now + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.05, now + duration * 0.65);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctxAudio.destination);
+      src.start(now);
+      src.stop(now + duration + 0.02);
+
+      // Couche 2 : petit claquement sec de fin de pose (photo / reliure)
+      const snapSrc = ctxAudio.createBufferSource();
+      snapSrc.buffer = noiseBuffer;
+      const snapFilter = ctxAudio.createBiquadFilter();
+      snapFilter.type = 'highpass';
+      snapFilter.frequency.setValueAtTime(isCover ? 900 : 1800, now + duration * 0.65);
+
+      const snapGain = ctxAudio.createGain();
+      const snapStart = now + duration * 0.62;
+      snapGain.gain.setValueAtTime(0.0001, snapStart);
+      snapGain.gain.linearRampToValueAtTime(isCover ? 0.22 : 0.12, snapStart + 0.012);
+      snapGain.gain.exponentialRampToValueAtTime(0.0008, snapStart + 0.075);
+
+      snapSrc.connect(snapFilter);
+      snapFilter.connect(snapGain);
+      snapGain.connect(ctxAudio.destination);
+      snapSrc.start(snapStart);
+      snapSrc.stop(snapStart + 0.09);
+    }
+
     // Génère les anneaux de la spirale
     const spiralBinding = document.getElementById('spiralBinding');
     for (let i = 0; i < 14; i++) {
@@ -377,7 +461,6 @@
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
     let pdfDoc = null;
-    // 0 = Couverture cuir, 1..N = pages du PDF
     let currentPage = 0;
     let isAnimating = false;
 
@@ -394,6 +477,7 @@
     const nextBtn = document.getElementById('nextBtn');
     const prevArrow = document.getElementById('prevArrow');
     const nextArrow = document.getElementById('nextArrow');
+    const soundBtn = document.getElementById('soundBtn');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
 
     function updateUI() {
@@ -442,10 +526,11 @@
 
       isAnimating = true;
       const direction = targetPage > currentPage ? 'next' : 'prev';
+      const isCover = currentPage === 0 || targetPage === 0;
       const outClass = direction === 'next' ? 'turn-next-out' : 'turn-prev-out';
       const inClass = direction === 'next' ? 'turn-next-in' : 'turn-prev-in';
 
-      // 1. La page actuelle pivote vers l'extérieur
+      playPageTurnSound(direction, isCover);
       pageFrame.classList.add(outClass);
 
       setTimeout(() => {
@@ -453,7 +538,6 @@
         updateUI();
 
         showPageContent(currentPage).finally(() => {
-          // 2. La nouvelle page arrive avec le mouvement de rotation inverse
           pageFrame.classList.remove(outClass);
           pageFrame.classList.add(inClass);
 
@@ -476,6 +560,15 @@
     prevArrow.addEventListener('click', goPrev);
     nextBtn.addEventListener('click', goNext);
     nextArrow.addEventListener('click', goNext);
+
+    soundBtn.addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      soundBtn.textContent = soundEnabled ? 'Son : ON' : 'Son : OFF';
+      soundBtn.classList.toggle('muted', !soundEnabled);
+      if (soundEnabled) {
+        playPageTurnSound('next', false);
+      }
+    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowLeft') goPrev();
