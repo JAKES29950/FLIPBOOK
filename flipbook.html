@@ -143,7 +143,6 @@
       cursor: pointer;
       user-select: none;
       overflow: hidden;
-      perspective: 900px;
       background-color: #4a2d1b;
       background-image:
         radial-gradient(ellipse at 30% 20%, rgba(168, 108, 62, 0.32) 0%, transparent 55%),
@@ -156,25 +155,354 @@
         inset 0 0 80px rgba(0, 0, 0, 0.45);
     }
 
-    /* Cadre doré cousu sur le cuir */
+    /* Cadre cousu sur le cuir */
     .leather-cover::before {
       content: "";
       position: absolute;
       inset: 18px 18px 18px 34px;
-      border: 2px dashed rgba(227, 185, 106, 0.55);
+      border: 2px dashed rgba(208, 168, 108, 0.42);
       border-radius: 4px 8px 8px 4px;
-      box-shadow:
-        inset 0 0 12px rgba(0, 0, 0, 0.45),
-        0 0 10px rgba(212, 165, 76, 0.14);
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.4);
       pointer-events: none;
     }
 
-    /* Titre "ALBUM PHOTO" en or avec relief et 3D */
+    /* Titre blanc en relief et 3D */
     .cover-title {
-      position: relative;
       font-family: "Cinzel", Georgia, "Times New Roman", serif;
       font-size: clamp(2.1rem, 4.8vw, 3.8rem);
       font-weight: 900;
       letter-spacing: 0.16em;
-      line-height: 1.22;
-      padding: 20
+      line-height: 1.25;
+      color: #f8f4ed;
+      transform: perspective(700px) rotateX(8deg);
+      -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.45);
+      text-shadow:
+        0 -1px 0 rgba(255, 255, 255, 0.85),
+        1px 1px 0 #cfc5b8,
+        2px 2px 0 #b8ada0,
+        3px 3px 0 #9b8e80,
+        4px 4px 0 #7b6e61,
+        5px 5px 0 #5b4f44,
+        6px 6px 0 #3d332a,
+        7px 8px 4px rgba(0, 0, 0, 0.55),
+        0 14px 26px rgba(0, 0, 0, 0.78);
+      border-top: 2px solid rgba(248, 244, 237, 0.45);
+      border-bottom: 2px solid rgba(248, 244, 237, 0.45);
+      padding: 18px 28px;
+      margin-bottom: 24px;
+    }
+
+    .cover-hint {
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(248, 244, 237, 0.82);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Page PDF affichée */
+    .pdf-page-view {
+      position: absolute;
+      inset: 0;
+      border-radius: 4px 12px 12px 4px;
+      background: #fdfaf5;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding-left: 16px;
+      box-shadow: inset 22px 0 30px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    .pdf-page-view.active {
+      display: flex;
+    }
+
+    canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+    }
+
+    /* Flèches latérales */
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(35, 31, 28, 0.82);
+      color: #f3ece4;
+      border: 1px solid rgba(184, 138, 68, 0.45);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, transform 0.2s;
+      z-index: 40;
+      user-select: none;
+    }
+
+    .nav-arrow:hover:not(:disabled) {
+      background: var(--accent);
+      color: #161412;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .nav-arrow:disabled { opacity: 0.25; cursor: not-allowed; }
+    .nav-prev { left: 16px; }
+    .nav-next { right: 16px; }
+
+    /* Barre d'outils */
+    .toolbar {
+      height: 56px;
+      background-color: var(--toolbar-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 20px;
+      border-top: 1px solid rgba(184, 138, 68, 0.2);
+      z-index: 50;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-color);
+      border: 1px solid rgba(184, 138, 68, 0.35);
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #161412;
+    }
+
+    .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .page-info {
+      font-size: 14px;
+      color: #d8cfc4;
+      min-width: 115px;
+      text-align: center;
+    }
+
+    .loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      color: #3b2f24;
+      background: rgba(253, 250, 245, 0.92);
+      text-align: center;
+      padding: 0 20px;
+      z-index: 5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="stage" id="stage">
+    <button class="nav-arrow nav-prev" id="prevArrow" title="Page précédente">&#10094;</button>
+
+    <div class="book-wrapper">
+      <!-- Spirale métallique -->
+      <div class="spiral-binding" id="spiralBinding" aria-hidden="true"></div>
+
+      <!-- Page pivotante -->
+      <div class="page-frame" id="pageFrame">
+        <!-- Couverture en vieux cuir (page 0) -->
+        <div class="leather-cover" id="leatherCover" title="Cliquer pour ouvrir l'album">
+          <div class="cover-title">ALBUM<br>PHOTO</div>
+          <div class="cover-hint">Cliquez pour ouvrir</div>
+        </div>
+
+        <!-- Vue PDF (pages 1 à N) -->
+        <div class="pdf-page-view" id="pdfPageView">
+          <div class="loader" id="loader">Chargement de l'album...</div>
+          <canvas id="pdfCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <button class="nav-arrow nav-next" id="nextArrow" title="Page suivante">&#10095;</button>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn" id="coverBtn">Couverture</button>
+    <button class="btn" id="prevBtn">Précédent</button>
+    <span class="page-info" id="pageInfo">Couverture</span>
+    <button class="btn" id="nextBtn">Suivant</button>
+    <button class="btn" id="fullscreenBtn" title="Plein écran">Plein écran</button>
+  </div>
+
+  <script>
+    const DEFAULT_PDF = 'L_homme_aux_dix_maillots.pdf';
+
+    function resolvePdfUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get('pdf') || '').trim();
+      if (!raw) return DEFAULT_PDF;
+      if (/^(https?:|data:|javascript:|\/\/)/i.test(raw) || raw.includes('..')) {
+        return null;
+      }
+      if (!/\.pdf(\?.*)?$/i.test(raw)) {
+        return null;
+      }
+      return encodeURI(raw);
+    }
+
+    // Génère les anneaux de la spirale
+    const spiralBinding = document.getElementById('spiralBinding');
+    for (let i = 0; i < 14; i++) {
+      const ring = document.createElement('div');
+      ring.className = 'spiral-ring';
+      spiralBinding.appendChild(ring);
+    }
+
+    const PDF_URL = resolvePdfUrl();
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+    let pdfDoc = null;
+    // 0 = Couverture cuir, 1..N = pages du PDF
+    let currentPage = 0;
+    let isAnimating = false;
+
+    const pageFrame = document.getElementById('pageFrame');
+    const leatherCover = document.getElementById('leatherCover');
+    const pdfPageView = document.getElementById('pdfPageView');
+    const canvas = document.getElementById('pdfCanvas');
+    const ctx = canvas.getContext('2d');
+    const loader = document.getElementById('loader');
+    const pageInfo = document.getElementById('pageInfo');
+
+    const coverBtn = document.getElementById('coverBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const prevArrow = document.getElementById('prevArrow');
+    const nextArrow = document.getElementById('nextArrow');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    function updateUI() {
+      const total = pdfDoc ? pdfDoc.numPages : '?';
+      const atStart = currentPage <= 0;
+      const atEnd = pdfDoc ? currentPage >= pdfDoc.numPages : true;
+
+      coverBtn.disabled = atStart;
+      prevBtn.disabled = atStart;
+      prevArrow.disabled = atStart;
+      nextBtn.disabled = atEnd;
+      nextArrow.disabled = atEnd;
+
+      pageInfo.textContent = currentPage === 0
+        ? 'Couverture'
+        : `Page ${currentPage} / ${total}`;
+    }
+
+    function renderPdfPage(num) {
+      return pdfDoc.getPage(num).then((page) => {
+        const viewport = page.getViewport({ scale: 2.0 });
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+        return page.render({ canvasContext: ctx, viewport }).promise.then(() => {
+          loader.style.display = 'none';
+        });
+      });
+    }
+
+    function showPageContent(targetPage) {
+      if (targetPage === 0) {
+        leatherCover.style.display = 'flex';
+        pdfPageView.classList.remove('active');
+        return Promise.resolve();
+      } else {
+        leatherCover.style.display = 'none';
+        pdfPageView.classList.add('active');
+        return renderPdfPage(targetPage);
+      }
+    }
+
+    function turnToPage(targetPage) {
+      if (isAnimating || targetPage === currentPage) return;
+      if (targetPage < 0) return;
+      if (pdfDoc && targetPage > pdfDoc.numPages) return;
+
+      isAnimating = true;
+      const direction = targetPage > currentPage ? 'next' : 'prev';
+      const outClass = direction === 'next' ? 'turn-next-out' : 'turn-prev-out';
+      const inClass = direction === 'next' ? 'turn-next-in' : 'turn-prev-in';
+
+      // 1. La page actuelle pivote vers l'extérieur
+      pageFrame.classList.add(outClass);
+
+      setTimeout(() => {
+        currentPage = targetPage;
+        updateUI();
+
+        showPageContent(currentPage).finally(() => {
+          // 2. La nouvelle page arrive avec le mouvement de rotation inverse
+          pageFrame.classList.remove(outClass);
+          pageFrame.classList.add(inClass);
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              pageFrame.classList.remove(inClass);
+              setTimeout(() => { isAnimating = false; }, 380);
+            });
+          });
+        });
+      }, 340);
+    }
+
+    function goPrev() { turnToPage(currentPage - 1); }
+    function goNext() { turnToPage(currentPage + 1); }
+
+    leatherCover.addEventListener('click', goNext);
+    coverBtn.addEventListener('click', () => turnToPage(0));
+    prevBtn.addEventListener('click', goPrev);
+    prevArrow.addEventListener('click', goPrev);
+    nextBtn.addEventListener('click', goNext);
+    nextArrow.addEventListener('click', goNext);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') goPrev();
+      if (e.key === 'ArrowRight') goNext();
+    });
+
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    });
+
+    updateUI();
+
+    if (!PDF_URL) {
+      loader.textContent = "Nom de fichier PDF invalide dans le paramètre ?pdf=.";
+    } else {
+      pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
+        pdfDoc = doc;
+        updateUI();
+      }).catch((err) => {
+        loader.textContent = "Erreur de chargement du PDF. Vérifiez le nom du fichier dans le dossier.";
+        console.error(err);
+      });
+    }
+  </script>
+</body>
+</html>
