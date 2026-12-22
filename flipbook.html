@@ -13,6 +13,8 @@
       --text-color: #f3ece4;
       --accent: #b88a44;
       --accent-hover: #d4a359;
+      --book-w: 860px;
+      --book-h: 520px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +35,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 20px 64px;
+      padding: 18px 64px;
       perspective: 2200px;
       overflow: hidden;
     }
@@ -44,7 +46,7 @@
       align-items: stretch;
       justify-content: center;
       max-width: 100%;
-      max-height: calc(100vh - 100px);
+      max-height: 100%;
       transform-style: preserve-3d;
     }
 
@@ -58,6 +60,7 @@
       justify-content: space-evenly;
       padding: 18px 0;
       pointer-events: none;
+      flex-shrink: 0;
     }
 
     .spiral-ring {
@@ -85,10 +88,13 @@
       box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
     }
 
+    /* Dimensions pilotées dynamiquement selon le ratio du PDF */
     .page-frame {
       position: relative;
-      width: min(860px, 78vw);
-      height: min(520px, calc(100vh - 120px));
+      width: var(--book-w);
+      height: var(--book-h);
+      max-width: calc(100vw - 165px);
+      max-height: calc(100vh - 110px);
       transform-origin: left center;
       transform-style: preserve-3d;
       border-radius: 4px 12px 12px 4px;
@@ -115,7 +121,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 40px 48px 40px 64px;
+      padding: 32px 36px 32px 52px;
       cursor: pointer;
       user-select: none;
       overflow: hidden;
@@ -134,7 +140,7 @@
     .leather-cover::before {
       content: "";
       position: absolute;
-      inset: 18px 18px 18px 34px;
+      inset: 16px 16px 16px 30px;
       border: 2px dashed rgba(208, 168, 108, 0.42);
       border-radius: 4px 8px 8px 4px;
       box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.4);
@@ -143,10 +149,10 @@
 
     .cover-title {
       font-family: "Cinzel", Georgia, "Times New Roman", serif;
-      font-size: clamp(2.1rem, 4.8vw, 3.8rem);
+      font-size: clamp(1.7rem, 4.4vw, 3.6rem);
       font-weight: 900;
-      letter-spacing: 0.16em;
-      line-height: 1.25;
+      letter-spacing: 0.14em;
+      line-height: 1.22;
       color: #f8f4ed;
       transform: perspective(700px) rotateX(8deg);
       -webkit-text-stroke: 0.6px rgba(255, 255, 255, 0.45);
@@ -162,19 +168,25 @@
         0 14px 26px rgba(0, 0, 0, 0.78);
       border-top: 2px solid rgba(248, 244, 237, 0.45);
       border-bottom: 2px solid rgba(248, 244, 237, 0.45);
-      padding: 16px 28px;
-      margin-bottom: 18px;
+      padding: 14px 22px;
+      margin-bottom: 16px;
+    }
+
+    .page-frame.is-portrait .cover-title {
+      font-size: clamp(1.45rem, 3.2vw, 2.5rem);
+      letter-spacing: 0.1em;
+      padding: 12px 14px;
     }
 
     .cover-subtitle {
       font-family: "Cinzel", Georgia, "Times New Roman", serif;
-      font-size: clamp(1rem, 2.1vw, 1.55rem);
+      font-size: clamp(0.9rem, 1.9vw, 1.45rem);
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: #f2e8d8;
-      max-width: 85%;
-      margin-bottom: 22px;
-      padding: 6px 14px;
+      max-width: 90%;
+      margin-bottom: 18px;
+      padding: 6px 12px;
       text-shadow:
         0 1px 0 rgba(255, 255, 255, 0.45),
         1px 2px 0 #4d3927,
@@ -182,12 +194,10 @@
       display: none;
     }
 
-    .cover-subtitle.visible {
-      display: block;
-    }
+    .cover-subtitle.visible { display: block; }
 
     .cover-hint {
-      font-size: 0.9rem;
+      font-size: 0.82rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: rgba(248, 244, 237, 0.82);
@@ -203,7 +213,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding-left: 16px;
+      padding: 8px 8px 8px 20px;
       box-shadow: inset 22px 0 30px -12px rgba(0, 0, 0, 0.35);
     }
 
@@ -211,10 +221,9 @@
 
     canvas {
       display: block;
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
     }
 
     .nav-arrow {
@@ -244,8 +253,8 @@
     }
 
     .nav-arrow:disabled { opacity: 0.25; cursor: not-allowed; }
-    .nav-prev { left: 16px; }
-    .nav-next { right: 16px; }
+    .nav-prev { left: 14px; }
+    .nav-next { right: 14px; }
 
     .toolbar {
       height: 56px;
@@ -253,10 +262,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 0 20px;
+      gap: 12px;
+      padding: 0 16px;
       border-top: 1px solid rgba(184, 138, 68, 0.2);
       z-index: 50;
+      flex-wrap: wrap;
     }
 
     .btn {
@@ -289,6 +299,12 @@
       text-align: center;
       padding: 0 20px;
       z-index: 5;
+    }
+
+    @media (max-width: 640px) {
+      .stage { padding: 12px 46px; }
+      .page-frame { max-width: calc(100vw - 118px); }
+      .nav-arrow { width: 38px; height: 38px; font-size: 18px; }
     }
   </style>
 </head>
@@ -456,7 +472,9 @@
     let pdfDoc = null;
     let currentPage = 0;
     let isAnimating = false;
+    let currentRatio = 16 / 9;
 
+    const stage = document.getElementById('stage');
     const pageFrame = document.getElementById('pageFrame');
     const leatherCover = document.getElementById('leatherCover');
     const pdfPageView = document.getElementById('pdfPageView');
@@ -472,6 +490,28 @@
     const nextArrow = document.getElementById('nextArrow');
     const soundBtn = document.getElementById('soundBtn');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+    function applyFrameRatio(ratio) {
+      if (!ratio || !Number.isFinite(ratio)) return;
+      currentRatio = ratio;
+
+      const stageRect = stage.getBoundingClientRect();
+      const horizontalPadding = window.innerWidth <= 640 ? 118 : 168;
+      const availW = Math.max(220, stageRect.width - horizontalPadding);
+      const availH = Math.max(240, stageRect.height - 32);
+
+      let targetW = availW;
+      let targetH = targetW / ratio;
+
+      if (targetH > availH) {
+        targetH = availH;
+        targetW = targetH * ratio;
+      }
+
+      document.documentElement.style.setProperty('--book-w', `${Math.round(targetW)}px`);
+      document.documentElement.style.setProperty('--book-h', `${Math.round(targetH)}px`);
+      pageFrame.classList.toggle('is-portrait', ratio < 0.9);
+    }
 
     function updateUI() {
       const total = pdfDoc ? pdfDoc.numPages : '?';
@@ -491,6 +531,9 @@
 
     function renderPdfPage(num) {
       return pdfDoc.getPage(num).then((page) => {
+        const baseViewport = page.getViewport({ scale: 1 });
+        applyFrameRatio(baseViewport.width / baseViewport.height);
+
         const viewport = page.getViewport({ scale: 2.0 });
         canvas.height = viewport.height;
         canvas.width = viewport.width;
@@ -504,6 +547,7 @@
       if (targetPage === 0) {
         leatherCover.style.display = 'flex';
         pdfPageView.classList.remove('active');
+        applyFrameRatio(currentRatio);
         return Promise.resolve();
       } else {
         leatherCover.style.display = 'none';
@@ -576,7 +620,10 @@
       }
     });
 
+    window.addEventListener('resize', () => applyFrameRatio(currentRatio));
+
     updateUI();
+    applyFrameRatio(16 / 9);
 
     if (!PDF_URL) {
       loader.textContent = "Nom de fichier PDF invalide dans le paramètre ?pdf=.";
@@ -584,6 +631,10 @@
       pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
         pdfDoc = doc;
         updateUI();
+        return doc.getPage(1).then((firstPage) => {
+          const vp = firstPage.getViewport({ scale: 1 });
+          applyFrameRatio(vp.width / vp.height);
+        });
       }).catch((err) => {
         loader.textContent = "Erreur de chargement du PDF. Vérifiez le nom du fichier dans le dossier.";
         console.error(err);
