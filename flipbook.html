@@ -480,6 +480,13 @@
     const spiralBinding = document.getElementById('spiralBinding');
     const pageFrame = document.getElementById('pageFrame');
 
+    function notifyParentHeight() {
+      const height = Math.ceil(document.documentElement.scrollHeight || document.body.scrollHeight);
+      if (window.parent && window.parent !== window && height > 0) {
+        window.parent.postMessage({ type: 'flipbook-height', height }, '*');
+      }
+    }
+
     function rebuildSpiralRings() {
       const frameHeight = pageFrame.clientHeight || 220;
       const spacing = window.innerWidth <= 640 ? 14 : 20;
@@ -491,11 +498,14 @@
         ring.className = 'spiral-ring';
         spiralBinding.appendChild(ring);
       }
+      notifyParentHeight();
     }
 
     const resizeObserver = new ResizeObserver(() => rebuildSpiralRings());
     resizeObserver.observe(pageFrame);
+    resizeObserver.observe(document.body);
     window.addEventListener('resize', rebuildSpiralRings);
+    window.addEventListener('load', notifyParentHeight);
 
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -550,6 +560,7 @@
         canvas.width = viewport.width;
         return page.render({ canvasContext: ctx, viewport }).promise.then(() => {
           loader.style.display = 'none';
+          notifyParentHeight();
         });
       });
     }
@@ -558,6 +569,7 @@
       if (targetPage === 0) {
         leatherCover.style.display = 'flex';
         pdfPageView.classList.remove('active');
+        notifyParentHeight();
         return Promise.resolve();
       } else {
         leatherCover.style.display = 'none';
@@ -591,7 +603,10 @@
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               pageFrame.classList.remove(inClass);
-              setTimeout(() => { isAnimating = false; }, 380);
+              setTimeout(() => {
+                isAnimating = false;
+                notifyParentHeight();
+              }, 380);
             });
           });
         });
