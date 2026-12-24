@@ -100,6 +100,10 @@
       transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, filter 0.35s ease;
     }
 
+    body:not(:fullscreen):not(:-webkit-full-screen) .page-frame {
+      max-height: 68vh;
+    }
+
     .page-frame.turn-next-out { transform: rotateY(-82deg) skewY(-2deg); opacity: 0.25; filter: brightness(0.65); }
     .page-frame.turn-next-in { transform: rotateY(22deg); opacity: 0.55; filter: brightness(0.85); }
     .page-frame.turn-prev-out { transform: rotateY(60deg) skewY(1deg); opacity: 0.25; filter: brightness(0.7); }
@@ -470,39 +474,3 @@
     });
 
     fullscreenBtn.addEventListener('click', () => {
-      const target = document.documentElement;
-      const fs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!fs) {
-        const req = target.requestFullscreen || target.webkitRequestFullscreen;
-        if (req) req.call(target).catch(() => {});
-      } else {
-        const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) exit.call(document).catch(() => {});
-      }
-    });
-
-    ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => {
-      document.addEventListener(ev, () => setTimeout(rebuildSpiralRings, 80));
-    });
-
-    updateUI();
-    rebuildSpiralRings();
-
-    if (!PDF_URL) {
-      loader.textContent = "Nom de fichier PDF invalide dans le paramètre ?pdf=.";
-    } else {
-      pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
-        pdfDoc = doc;
-        updateUI();
-        doc.getPage(1).then((p) => {
-          const vp = p.getViewport({ scale: 1 });
-          pageFrame.style.aspectRatio = `${vp.width} / ${vp.height}`;
-          rebuildSpiralRings();
-        }).catch(() => {});
-      }).catch(() => {
-        loader.textContent = "Erreur de chargement du PDF.";
-      });
-    }
-  </script>
-</body>
-</html>
