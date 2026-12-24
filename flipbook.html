@@ -35,7 +35,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 8px 48px 8px 54px;
+      padding: 10px 48px 8px 54px;
       perspective: 2200px;
       overflow: visible;
     }
@@ -102,7 +102,8 @@
     }
 
     body:not(.is-fullscreen) .page-frame {
-      max-height: 68vh;
+      max-height: none;
+      width: min(100%, 720px);
     }
 
     .page-frame.turn-next-out { transform: rotateY(-82deg) skewY(-2deg); opacity: 0.25; filter: brightness(0.65); }
@@ -119,7 +120,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: clamp(18px, 4vw, 40px);
+      padding: clamp(14px, 3vw, 32px) clamp(18px, 4vw, 40px);
       cursor: pointer;
       user-select: none;
       background:
@@ -129,28 +130,29 @@
 
     .cover-title {
       font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(1.5rem, 5vw, 3.6rem);
+      font-size: clamp(1.35rem, 3.6vw, 2.8rem);
       font-weight: 900;
       letter-spacing: 0.14em;
-      line-height: 1.2;
+      line-height: 1.15;
       color: #f8f4ed;
       border-top: 2px solid rgba(248, 244, 237, 0.45);
       border-bottom: 2px solid rgba(248, 244, 237, 0.45);
-      padding: clamp(8px, 2vw, 16px) clamp(14px, 3vw, 28px);
-      margin-bottom: 14px;
+      padding: clamp(6px, 1.4vw, 12px) clamp(12px, 2.5vw, 24px);
+      margin-bottom: clamp(8px, 1.5vw, 14px);
     }
 
     .cover-subtitle {
       font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(0.85rem, 2.2vw, 1.5rem);
+      font-size: clamp(0.8rem, 1.8vw, 1.3rem);
       font-weight: 700;
       color: #f2e8d8;
-      margin-bottom: 16px;
+      margin-bottom: clamp(8px, 1.5vw, 14px);
+      max-width: 92%;
       display: none;
     }
 
     .cover-subtitle.visible { display: block; }
-    .cover-hint { font-size: 0.85rem; text-transform: uppercase; color: rgba(248, 244, 237, 0.85); }
+    .cover-hint { font-size: clamp(0.7rem, 1.2vw, 0.85rem); text-transform: uppercase; color: rgba(248, 244, 237, 0.85); }
 
     .pdf-page-view {
       position: absolute;
@@ -372,7 +374,7 @@
     let lastHeight = 0;
     function notifyParentHeight() {
       if (isFsActive()) return;
-      const h = stageEl.offsetHeight + toolbarEl.offsetHeight + 8;
+      const h = stageEl.offsetHeight + toolbarEl.offsetHeight + 12;
       if (h > 180 && h < 1400 && Math.abs(h - lastHeight) > 4) {
         lastHeight = h;
         if (window.parent && window.parent !== window) {
