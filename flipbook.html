@@ -39,7 +39,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 10px 46px 8px 56px;
+      padding: 8px 46px 8px 52px;
       perspective: 2200px;
       background: transparent;
     }
@@ -47,47 +47,52 @@
     .book-wrapper {
       position: relative;
       display: flex;
-      align-items: center;
+      align-items: stretch;
       justify-content: center;
       width: 100%;
       max-width: 880px;
       transform-style: preserve-3d;
     }
 
-    /* Pince métallique positionnée au milieu du bord gauche */
-    .binder-clip {
-      position: absolute;
-      top: 50%;
-      left: -26px;
-      width: 78px;
-      height: 28px;
+    /* Reliure à anneaux calée exactement sur la hauteur de la photo */
+    .spiral-binding {
+      position: relative;
+      width: 24px;
+      margin-right: -10px;
       z-index: 35;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px 0;
       pointer-events: none;
-      transform: translateY(-50%) rotate(-90deg);
+      flex-shrink: 0;
+      overflow: hidden;
     }
 
-    .binder-clip::before {
-      content: "";
-      position: absolute;
-      inset: 6px 0 0 0;
-      border-radius: 5px 5px 3px 3px;
-      background: linear-gradient(180deg, #3c3a38 0%, #191716 55%, #0d0c0c 100%);
+    .spiral-ring {
+      position: relative;
+      width: 30px;
+      height: 8px;
+      margin-left: -6px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #e6e2dc 0%, #8d8881 40%, #3a3632 75%, #b5afa7 100%);
       box-shadow:
-        0 4px 10px rgba(0, 0, 0, 0.55),
-        inset 0 1px 1px rgba(255, 255, 255, 0.28);
+        0 2px 4px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      transform: rotate(-6deg);
+      flex-shrink: 0;
     }
 
-    .binder-clip::after {
+    .spiral-ring::after {
       content: "";
       position: absolute;
-      top: -6px;
-      left: 14px;
-      right: 14px;
-      height: 16px;
-      border: 3px solid #d4d0ca;
-      border-bottom: none;
-      border-radius: 14px 14px 0 0;
-      box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.35);
+      right: -2px;
+      top: 1px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #16110e;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
     }
 
     .page-frame {
@@ -292,24 +297,29 @@
 
     @media (max-width: 640px) {
       .stage {
-        padding: 8px 14px 4px 28px;
+        padding: 6px 34px 4px 24px;
       }
 
-      .binder-clip {
-        left: -20px;
-        width: 58px;
-        height: 22px;
+      .spiral-binding {
+        width: 16px;
+        margin-right: -7px;
+        padding: 6px 0;
       }
 
-      .binder-clip::after {
-        left: 10px;
-        right: 10px;
-        height: 12px;
+      .spiral-ring {
+        width: 22px;
+        height: 6px;
+        margin-left: -4px;
+      }
+
+      .spiral-ring::after {
+        width: 4px;
+        height: 4px;
       }
 
       .nav-arrow {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
         font-size: 15px;
       }
 
@@ -341,7 +351,7 @@
     <button class="nav-arrow nav-prev" id="prevArrow" title="Page précédente">&#10094;</button>
 
     <div class="book-wrapper">
-      <div class="binder-clip" aria-hidden="true"></div>
+      <div class="spiral-binding" id="spiralBinding" aria-hidden="true"></div>
 
       <div class="page-frame" id="pageFrame">
         <div class="leather-cover" id="leatherCover" title="Cliquer pour ouvrir l'album">
@@ -467,6 +477,26 @@
       src.stop(now + duration + 0.02);
     }
 
+    const spiralBinding = document.getElementById('spiralBinding');
+    const pageFrame = document.getElementById('pageFrame');
+
+    function rebuildSpiralRings() {
+      const frameHeight = pageFrame.clientHeight || 220;
+      const spacing = window.innerWidth <= 640 ? 14 : 20;
+      const count = Math.max(5, Math.min(34, Math.floor((frameHeight - 12) / spacing)));
+      spiralBinding.style.height = `${frameHeight}px`;
+      spiralBinding.replaceChildren();
+      for (let i = 0; i < count; i++) {
+        const ring = document.createElement('div');
+        ring.className = 'spiral-ring';
+        spiralBinding.appendChild(ring);
+      }
+    }
+
+    const resizeObserver = new ResizeObserver(() => rebuildSpiralRings());
+    resizeObserver.observe(pageFrame);
+    window.addEventListener('resize', rebuildSpiralRings);
+
     pdfjsLib.GlobalWorkerOptions.workerSrc =
       'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -474,7 +504,6 @@
     let currentPage = 0;
     let isAnimating = false;
 
-    const pageFrame = document.getElementById('pageFrame');
     const leatherCover = document.getElementById('leatherCover');
     const pdfPageView = document.getElementById('pdfPageView');
     const canvas = document.getElementById('pdfCanvas');
@@ -509,6 +538,7 @@
     function applyPageAspectRatio(width, height) {
       if (width > 0 && height > 0) {
         pageFrame.style.aspectRatio = `${width} / ${height}`;
+        requestAnimationFrame(rebuildSpiralRings);
       }
     }
 
@@ -601,6 +631,7 @@
     });
 
     updateUI();
+    rebuildSpiralRings();
 
     if (!PDF_URL) {
       loader.textContent = "Nom de fichier PDF invalide dans le paramètre ?pdf=.";
