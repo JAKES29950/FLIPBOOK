@@ -17,36 +17,53 @@
 
     html, body {
       width: 100%;
+      height: 100%;
+      overflow: hidden;
       background: transparent;
-      overflow-x: hidden;
-    }
-
-    body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       color: var(--text-color);
+    }
+
+    /* En plein écran uniquement, fond sombre propre */
+    html:fullscreen,
+    html:-webkit-full-screen,
+    body.is-fs {
+      background: radial-gradient(circle at center, #2a241f 0%, #12100e 100%);
+    }
+
+    /* Conteneur principal : occupe toujours 100% de l'iframe OU de l'écran */
+    .app {
+      width: 100%;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      gap: 6px;
     }
 
     .stage {
+      flex: 1 1 auto;
+      min-height: 0;
       width: 100%;
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      padding: 10px 48px 8px 54px;
+      padding: 0 46px;
       perspective: 2200px;
-      overflow: visible;
     }
 
+    /* L'album garde un ratio propre et ne dépasse jamais la hauteur disponible */
     .book-wrapper {
       position: relative;
+      height: 100%;
+      max-height: 100%;
+      max-width: 100%;
       display: flex;
       align-items: stretch;
       justify-content: center;
-      width: 100%;
-      max-width: 880px;
       transform-style: preserve-3d;
     }
 
@@ -61,7 +78,6 @@
       padding: 8px 0;
       pointer-events: none;
       flex-shrink: 0;
-      overflow: visible;
     }
 
     .spiral-ring {
@@ -89,17 +105,16 @@
 
     .page-frame {
       position: relative;
-      width: min(100%, 720px);
-      height: auto;
-      max-width: 860px;
+      height: 100%;
       aspect-ratio: 16 / 10;
+      max-width: calc(100vw - 120px);
       transform-origin: left center;
       transform-style: preserve-3d;
       border-radius: 6px 12px 12px 6px;
       overflow: hidden;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 3px 0 0 #3d2c1e, 6px 2px 0 #d9cfc1;
       background: #fdfaf5;
-      transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, filter 0.35s ease;
+      transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, filter 0.35s ease;
     }
 
     .page-frame.turn-next-out { transform: rotateY(-82deg) skewY(-2deg); opacity: 0.25; filter: brightness(0.65); }
@@ -116,7 +131,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: clamp(14px, 3vw, 32px) clamp(18px, 4vw, 40px);
+      padding: 16px 24px;
       cursor: pointer;
       user-select: none;
       background:
@@ -126,34 +141,34 @@
 
     .cover-title {
       font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(1.35rem, 3.6vw, 2.8rem);
+      font-size: clamp(1.2rem, 5.2vh, 3.2rem);
       font-weight: 900;
       letter-spacing: 0.14em;
       line-height: 1.15;
       color: #f8f4ed;
       border-top: 2px solid rgba(248, 244, 237, 0.45);
       border-bottom: 2px solid rgba(248, 244, 237, 0.45);
-      padding: clamp(6px, 1.4vw, 12px) clamp(12px, 2.5vw, 24px);
-      margin-bottom: clamp(8px, 1.5vw, 14px);
+      padding: 8px 18px;
+      margin-bottom: 10px;
     }
 
     .cover-subtitle {
       font-family: "Cinzel", Georgia, serif;
-      font-size: clamp(0.8rem, 1.8vw, 1.3rem);
+      font-size: clamp(0.75rem, 2.4vh, 1.35rem);
       font-weight: 700;
       color: #f2e8d8;
-      margin-bottom: clamp(8px, 1.5vw, 14px);
+      margin-bottom: 10px;
       max-width: 92%;
       display: none;
     }
 
     .cover-subtitle.visible { display: block; }
-    .cover-hint { font-size: clamp(0.7rem, 1.2vw, 0.85rem); text-transform: uppercase; color: rgba(248, 244, 237, 0.85); }
+    .cover-hint { font-size: clamp(0.65rem, 1.8vh, 0.85rem); text-transform: uppercase; color: rgba(248, 244, 237, 0.85); }
 
     .pdf-page-view {
       position: absolute;
       inset: 0;
-      background: #fdfaf5;
+      background: #14110f;
       display: none;
       align-items: center;
       justify-content: center;
@@ -164,10 +179,8 @@
 
     canvas {
       display: block;
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
 
@@ -175,33 +188,37 @@
       position: absolute;
       top: 50%;
       transform: translateY(-50%);
-      background: rgba(35, 31, 28, 0.84);
+      background: rgba(35, 31, 28, 0.85);
       color: #f3ece4;
       border: 1px solid rgba(184, 138, 68, 0.45);
-      width: 42px;
-      height: 42px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      font-size: 20px;
+      font-size: 19px;
       cursor: pointer;
       z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
+    .nav-arrow:hover:not(:disabled) { background: var(--accent); color: #161412; }
     .nav-arrow:disabled { opacity: 0.25; cursor: not-allowed; }
-    .nav-prev { left: 6px; }
-    .nav-next { right: 6px; }
+    .nav-prev { left: 4px; }
+    .nav-next { right: 4px; }
 
     .toolbar {
+      flex: 0 0 auto;
       width: 100%;
       max-width: 880px;
-      margin-top: 4px;
       background-color: var(--toolbar-bg);
       border-radius: 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 6px 8px;
-      padding: 8px 10px;
+      gap: 6px;
+      padding: 6px 10px;
       border: 1px solid rgba(184, 138, 68, 0.25);
     }
 
@@ -209,16 +226,16 @@
       background: rgba(255, 255, 255, 0.08);
       color: var(--text-color);
       border: 1px solid rgba(184, 138, 68, 0.35);
-      padding: 6px 11px;
+      padding: 5px 10px;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
       white-space: nowrap;
     }
 
     .btn:hover:not(:disabled) { background: var(--accent); color: #161412; }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .page-info { font-size: 13px; color: #d8cfc4; min-width: 86px; text-align: center; }
+    .page-info { font-size: 12px; color: #d8cfc4; min-width: 78px; text-align: center; }
 
     .loader {
       position: absolute;
@@ -226,93 +243,52 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #3b2f24;
-      background: rgba(253, 250, 245, 0.92);
+      color: #f3ece4;
+      background: rgba(20, 17, 15, 0.92);
       z-index: 5;
-    }
-
-    html.is-fullscreen,
-    html.is-fullscreen body {
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at center, #2a241f 0%, #12100e 100%);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    html.is-fullscreen.pseudo-fs {
-      position: fixed;
-      inset: 0;
-      z-index: 999999;
-    }
-
-    html.is-fullscreen .stage {
-      flex: 1 1 auto;
-      min-height: 0;
-      width: 100%;
-      padding: 12px 56px;
-    }
-
-    html.is-fullscreen .book-wrapper {
-      height: 100%;
-      width: 100%;
-      max-width: none;
-      align-items: center;
-    }
-
-    html.is-fullscreen .page-frame {
-      height: 100%;
-      width: auto;
-      max-width: calc(100% - 36px);
-      max-height: 100%;
-    }
-
-    html.is-fullscreen .toolbar {
-      flex: 0 0 auto;
-      max-width: none;
-      width: 100%;
-      margin-top: 8px;
-      border-radius: 0;
+      font-size: 14px;
     }
 
     @media (max-width: 640px) {
-      .stage { padding: 6px 34px 4px 28px; }
+      .stage { padding: 0 34px; }
       .spiral-binding { width: 16px; margin-right: -7px; }
       .spiral-ring { width: 22px; height: 6px; margin-left: -4px; }
+      .page-frame { max-width: calc(100vw - 84px); }
       .nav-arrow { width: 30px; height: 30px; font-size: 15px; }
-      .toolbar { gap: 5px; padding: 6px; }
-      .btn { padding: 5px 8px; font-size: 12px; }
+      .toolbar { gap: 4px; padding: 5px; }
+      .btn { padding: 5px 7px; font-size: 11px; }
     }
   </style>
 </head>
 <body>
-  <div class="stage" id="stage">
-    <button class="nav-arrow nav-prev" id="prevArrow">&#10094;</button>
-    <div class="book-wrapper" id="bookWrapper">
-      <div class="spiral-binding" id="spiralBinding" aria-hidden="true"></div>
-      <div class="page-frame" id="pageFrame">
-        <div class="leather-cover" id="leatherCover">
-          <div class="cover-title">ALBUM<br>PHOTO</div>
-          <div class="cover-subtitle" id="coverSubtitle"></div>
-          <div class="cover-hint">Cliquez pour ouvrir</div>
-        </div>
-        <div class="pdf-page-view" id="pdfPageView">
-          <div class="loader" id="loader">Chargement de l'album...</div>
-          <canvas id="pdfCanvas"></canvas>
+  <div class="app">
+    <div class="stage">
+      <button class="nav-arrow nav-prev" id="prevArrow" title="Page précédente">&#10094;</button>
+      <div class="book-wrapper">
+        <div class="spiral-binding" id="spiralBinding" aria-hidden="true"></div>
+        <div class="page-frame" id="pageFrame">
+          <div class="leather-cover" id="leatherCover">
+            <div class="cover-title">ALBUM<br>PHOTO</div>
+            <div class="cover-subtitle" id="coverSubtitle"></div>
+            <div class="cover-hint">Cliquez pour ouvrir</div>
+          </div>
+          <div class="pdf-page-view" id="pdfPageView">
+            <div class="loader" id="loader">Chargement de l'album...</div>
+            <canvas id="pdfCanvas"></canvas>
+          </div>
         </div>
       </div>
+      <button class="nav-arrow nav-next" id="nextArrow" title="Page suivante">&#10095;</button>
     </div>
-    <button class="nav-arrow nav-next" id="nextArrow">&#10095;</button>
-  </div>
 
-  <div class="toolbar" id="toolbar">
-    <button class="btn" id="coverBtn">Couverture</button>
-    <button class="btn" id="prevBtn">Précédent</button>
-    <span class="page-info" id="pageInfo">Couverture</span>
-    <button class="btn" id="nextBtn">Suivant</button>
-    <button class="btn" id="soundBtn">Son : ON</button>
-    <button class="btn" id="fullscreenBtn">Plein écran</button>
+    <div class="toolbar">
+      <button class="btn" id="coverBtn">Couverture</button>
+      <button class="btn" id="prevBtn">Précédent</button>
+      <span class="page-info" id="pageInfo">Couverture</span>
+      <button class="btn" id="nextBtn">Suivant</button>
+      <button class="btn" id="soundBtn">Son : ON</button>
+      <button class="btn" id="fullscreenBtn">Plein écran</button>
+    </div>
   </div>
 
   <script>
@@ -359,52 +335,20 @@
 
     const spiralBinding = document.getElementById('spiralBinding');
     const pageFrame = document.getElementById('pageFrame');
-    const stageEl = document.getElementById('stage');
-    const toolbarEl = document.getElementById('toolbar');
-
-    let pdfAspectRatio = 16 / 10;
-
-    function applyFrameRatio(ratio) {
-      if (ratio > 0.4 && ratio < 3.0) {
-        pdfAspectRatio = ratio;
-        pageFrame.style.aspectRatio = String(ratio);
-      }
-    }
-
-    function isFsActive() {
-      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.documentElement.classList.contains('pseudo-fs'));
-    }
-
-    let lastHeight = 0;
-    function notifyParentHeight() {
-      if (isFsActive()) return;
-      const frameH = Math.round(pageFrame.getBoundingClientRect().height) || 360;
-      const clampedFrameH = pdfAspectRatio >= 1 ? Math.min(frameH, 540) : frameH;
-      const h = clampedFrameH + toolbarEl.offsetHeight + 24;
-      if (h > 180 && h < 1200 && Math.abs(h - lastHeight) > 4) {
-        lastHeight = h;
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: 'flipbook-height', height: h }, '*');
-        }
-      }
-    }
 
     function rebuildSpiralRings() {
       const h = pageFrame.clientHeight || 220;
-      const spacing = window.innerWidth <= 640 ? 14 : 20;
+      const spacing = window.innerWidth <= 640 ? 15 : 22;
       const count = Math.max(5, Math.min(34, Math.floor((h - 12) / spacing)));
-      spiralBinding.style.height = `${h}px`;
       spiralBinding.replaceChildren();
       for (let i = 0; i < count; i++) {
         const ring = document.createElement('div');
         ring.className = 'spiral-ring';
         spiralBinding.appendChild(ring);
       }
-      notifyParentHeight();
     }
 
     window.addEventListener('resize', () => requestAnimationFrame(rebuildSpiralRings));
-    window.addEventListener('load', () => setTimeout(rebuildSpiralRings, 120));
 
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     let pdfDoc = null, currentPage = 0, isAnimating = false;
@@ -432,12 +376,10 @@
     function renderPdfPage(num) {
       return pdfDoc.getPage(num).then((page) => {
         const viewport = page.getViewport({ scale: 2.0 });
-        applyFrameRatio(viewport.width / viewport.height);
         canvas.height = viewport.height;
         canvas.width = viewport.width;
         return page.render({ canvasContext: ctx, viewport }).promise.then(() => {
           loader.style.display = 'none';
-          rebuildSpiralRings();
         });
       });
     }
@@ -457,13 +399,12 @@
           pageFrame.classList.add(dir === 'next' ? 'turn-next-in' : 'turn-prev-in');
           requestAnimationFrame(() => requestAnimationFrame(() => {
             pageFrame.classList.remove('turn-next-in', 'turn-prev-in');
-            setTimeout(() => { isAnimating = false; rebuildSpiralRings(); }, 380);
+            setTimeout(() => { isAnimating = false; }, 380);
           }));
         };
         if (currentPage === 0) {
           leatherCover.style.display = 'flex';
           pdfPageView.classList.remove('active');
-          rebuildSpiralRings();
           done();
         } else {
           leatherCover.style.display = 'none';
@@ -486,61 +427,30 @@
       if (soundEnabled) playPageTurnSound('next', false);
     });
 
-    function syncFsClass() {
-      const nativeActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
-      const pseudoActive = document.documentElement.classList.contains('pseudo-fs');
-      const active = nativeActive || pseudoActive;
-      document.documentElement.classList.toggle('is-fullscreen', active);
-      document.body.classList.toggle('is-fullscreen', active);
-      lastHeight = 0;
-
-      if (!active) {
-        pageFrame.style.height = '';
-        applyFrameRatio(pdfAspectRatio);
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage({ type: 'flipbook-exit-fullscreen' }, '*');
-        }
-      }
-      setTimeout(() => {
-        rebuildSpiralRings();
-        notifyParentHeight();
-      }, 500);
-    }
-
     fullscreenBtn.addEventListener('click', () => {
       const root = document.documentElement;
-      const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
-      if (root.classList.contains('pseudo-fs')) {
-        root.classList.remove('pseudo-fs');
-        syncFsClass();
-        return;
-      }
-      if (!nativeFs) {
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fs) {
         const req = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (req) {
-          Promise.resolve(req.call(root)).catch(() => {
-            root.classList.add('pseudo-fs');
-            syncFsClass();
-          });
-        } else {
-          root.classList.add('pseudo-fs');
-          syncFsClass();
-        }
+        if (req) req.call(root).catch(() => {});
       } else {
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+        if (exit) exit.call(document).catch(() => {});
       }
     });
 
     ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => {
-      document.addEventListener(ev, syncFsClass);
+      document.addEventListener(ev, () => {
+        const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        document.body.classList.toggle('is-fs', active);
+        fullscreenBtn.textContent = active ? 'Quitter' : 'Plein écran';
+        requestAnimationFrame(rebuildSpiralRings);
+      });
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && document.documentElement.classList.contains('pseudo-fs')) {
-        document.documentElement.classList.remove('pseudo-fs');
-        syncFsClass();
-      }
+      if (e.key === 'ArrowLeft') turnToPage(currentPage - 1);
+      if (e.key === 'ArrowRight') turnToPage(currentPage + 1);
     });
 
     updateUI();
@@ -552,11 +462,6 @@
       pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
         pdfDoc = doc;
         updateUI();
-        doc.getPage(1).then((p) => {
-          const vp = p.getViewport({ scale: 1 });
-          applyFrameRatio(vp.width / vp.height);
-          rebuildSpiralRings();
-        }).catch(() => {});
       }).catch(() => {
         loader.textContent = "Erreur de chargement du PDF.";
       });
