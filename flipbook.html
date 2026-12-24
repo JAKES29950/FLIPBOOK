@@ -35,8 +35,9 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      padding: 8px 46px 8px 52px;
+      padding: 8px 48px 8px 54px;
       perspective: 2200px;
+      overflow: visible;
     }
 
     .book-wrapper {
@@ -60,7 +61,7 @@
       padding: 8px 0;
       pointer-events: none;
       flex-shrink: 0;
-      overflow: hidden;
+      overflow: visible;
     }
 
     .spiral-ring {
@@ -100,7 +101,7 @@
       transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, filter 0.35s ease;
     }
 
-    body:not(:fullscreen):not(:-webkit-full-screen) .page-frame {
+    body:not(.is-fullscreen) .page-frame {
       max-height: 68vh;
     }
 
@@ -232,54 +233,54 @@
       z-index: 5;
     }
 
-    /* Plein écran : l'image occupe toute la hauteur/largeur disponible */
-    :fullscreen, :-webkit-full-screen {
+    /* Plein écran (natif ou repli) : occupe tout l'écran avec barre ancrée en bas */
+    html.is-fullscreen,
+    html.is-fullscreen body {
       width: 100vw;
       height: 100vh;
       background: radial-gradient(circle at center, #2a241f 0%, #12100e 100%);
       display: flex;
       flex-direction: column;
-      padding: 12px 20px;
+      overflow: hidden;
     }
 
-    :fullscreen body, :-webkit-full-screen body {
-      flex: 1 1 auto;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+    html.is-fullscreen.pseudo-fs {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
     }
 
-    :fullscreen .stage, :-webkit-full-screen .stage {
+    html.is-fullscreen .stage {
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
-      padding: 8px 56px;
+      padding: 12px 56px;
     }
 
-    :fullscreen .book-wrapper, :-webkit-full-screen .book-wrapper {
+    html.is-fullscreen .book-wrapper {
       height: 100%;
       width: 100%;
       max-width: none;
+      align-items: center;
     }
 
-    :fullscreen .page-frame, :-webkit-full-screen .page-frame {
+    html.is-fullscreen .page-frame {
       height: 100%;
       width: auto;
-      max-width: 100%;
+      max-width: calc(100% - 36px);
       max-height: 100%;
     }
 
-    :fullscreen .toolbar, :-webkit-full-screen .toolbar {
+    html.is-fullscreen .toolbar {
       flex: 0 0 auto;
       max-width: none;
       width: 100%;
       margin-top: 8px;
+      border-radius: 0;
     }
 
     @media (max-width: 640px) {
-      .stage { padding: 6px 34px 4px 24px; }
+      .stage { padding: 6px 34px 4px 28px; }
       .spiral-binding { width: 16px; margin-right: -7px; }
       .spiral-ring { width: 22px; height: 6px; margin-left: -4px; }
       .nav-arrow { width: 30px; height: 30px; font-size: 15px; }
@@ -364,9 +365,13 @@
     const stageEl = document.getElementById('stage');
     const toolbarEl = document.getElementById('toolbar');
 
+    function isFsActive() {
+      return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.documentElement.classList.contains('pseudo-fs'));
+    }
+
     let lastHeight = 0;
     function notifyParentHeight() {
-      if (document.fullscreenElement || document.webkitFullscreenElement) return;
+      if (isFsActive()) return;
       const h = stageEl.offsetHeight + toolbarEl.offsetHeight + 8;
       if (h > 180 && h < 1400 && Math.abs(h - lastHeight) > 4) {
         lastHeight = h;
@@ -473,4 +478,75 @@
       if (soundEnabled) playPageTurnSound('next', false);
     });
 
+    function syncFsClass() {
+      const nativeActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      const pseudoActive = document.documentElement.classList.contains('pseudo-fs');
+      document.documentElement.classList.toggle('is-fullscreen', nativeActive || pseudoActive);
+      document.body.classList.toggle('is-fullscreen', nativeActive || pseudoActive);
+      lastHeight = 0;
+      if (!nativeActive && !pseudoActive && window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'flipbook-exit-fullscreen' }, '*');
+      }
+      setTimeout(() => {
+        rebuildSpiralRings();
+        notifyParentHeight();
+      }, 150);
+    }
+
     fullscreenBtn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (root.classList.contains('pseudo-fs')) {
+        root.classList.remove('pseudo-fs');
+        syncFsClass();
+        return;
+      }
+      if (!nativeFs) {
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(root)).catch(() => {
+            root.classList.add('pseudo-fs');
+            syncFsClass();
+          });
+        } else {
+          root.classList.add('pseudo-fs');
+          syncFsClass();
+        }
+      } else {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+      }
+    });
+
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => {
+      document.addEventListener(ev, syncFsClass);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.documentElement.classList.contains('pseudo-fs')) {
+        document.documentElement.classList.remove('pseudo-fs');
+        syncFsClass();
+      }
+    });
+
+    updateUI();
+    rebuildSpiralRings();
+
+    if (!PDF_URL) {
+      loader.textContent = "Nom de fichier PDF invalide dans le paramètre ?pdf=.";
+    } else {
+      pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
+        pdfDoc = doc;
+        updateUI();
+        doc.getPage(1).then((p) => {
+          const vp = p.getViewport({ scale: 1 });
+          pageFrame.style.aspectRatio = `${vp.width} / ${vp.height}`;
+          rebuildSpiralRings();
+        }).catch(() => {});
+      }).catch(() => {
+        loader.textContent = "Erreur de chargement du PDF.";
+      });
+    }
+  </script>
+</body>
+</html>
