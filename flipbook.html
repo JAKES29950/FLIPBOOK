@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -8,11 +9,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-color: transparent;
       --toolbar-bg: #231f1c;
       --text-color: #f3ece4;
       --accent: #b88a44;
-      --accent-hover: #d4a359;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,12 +24,10 @@
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: transparent;
       color: var(--text-color);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
     }
 
     .stage {
@@ -41,7 +38,6 @@
       position: relative;
       padding: 8px 46px 8px 52px;
       perspective: 2200px;
-      background: transparent;
     }
 
     .book-wrapper {
@@ -54,7 +50,6 @@
       transform-style: preserve-3d;
     }
 
-    /* Reliure à anneaux calée exactement sur la hauteur de la photo */
     .spiral-binding {
       position: relative;
       width: 24px;
@@ -76,9 +71,7 @@
       margin-left: -6px;
       border-radius: 10px;
       background: linear-gradient(180deg, #e6e2dc 0%, #8d8881 40%, #3a3632 75%, #b5afa7 100%);
-      box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.65),
-        inset 0 1px 1px rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.85);
       transform: rotate(-6deg);
       flex-shrink: 0;
     }
@@ -92,7 +85,6 @@
       height: 6px;
       border-radius: 50%;
       background: #16110e;
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.9);
     }
 
     .page-frame {
@@ -104,10 +96,7 @@
       transform-style: preserve-3d;
       border-radius: 6px 12px 12px 6px;
       overflow: hidden;
-      box-shadow:
-        0 10px 24px rgba(0, 0, 0, 0.35),
-        3px 0 0 #3d2c1e,
-        6px 2px 0 #d9cfc1;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 3px 0 0 #3d2c1e, 6px 2px 0 #d9cfc1;
       background: #fdfaf5;
       transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, filter 0.35s ease;
     }
@@ -129,29 +118,13 @@
       padding: clamp(18px, 4vw, 40px);
       cursor: pointer;
       user-select: none;
-      overflow: hidden;
-      background-color: #4a2d1b;
-      background-image:
+      background:
         radial-gradient(ellipse at 30% 20%, rgba(168, 108, 62, 0.32) 0%, transparent 55%),
-        radial-gradient(ellipse at 80% 85%, rgba(28, 14, 7, 0.65) 0%, transparent 60%),
-        repeating-radial-gradient(circle at 0 0, rgba(0, 0, 0, 0.08) 0, rgba(0, 0, 0, 0.08) 1px, transparent 1px, transparent 3px),
         linear-gradient(135deg, #5c3821 0%, #3e2414 48%, #2b170c 100%);
-      box-shadow:
-        inset 14px 0 24px rgba(0, 0, 0, 0.45),
-        inset -6px 0 18px rgba(0, 0, 0, 0.35);
-    }
-
-    .leather-cover::before {
-      content: "";
-      position: absolute;
-      inset: clamp(10px, 2vw, 18px);
-      border: 2px dashed rgba(208, 168, 108, 0.42);
-      border-radius: 6px 8px 8px 6px;
-      pointer-events: none;
     }
 
     .cover-title {
-      font-family: "Cinzel", Georgia, "Times New Roman", serif;
+      font-family: "Cinzel", Georgia, serif;
       font-size: clamp(1.5rem, 5vw, 3.6rem);
       font-weight: 900;
       letter-spacing: 0.14em;
@@ -160,41 +133,29 @@
       border-top: 2px solid rgba(248, 244, 237, 0.45);
       border-bottom: 2px solid rgba(248, 244, 237, 0.45);
       padding: clamp(8px, 2vw, 16px) clamp(14px, 3vw, 28px);
-      margin-bottom: clamp(10px, 2vw, 18px);
-      text-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+      margin-bottom: 14px;
     }
 
     .cover-subtitle {
-      font-family: "Cinzel", Georgia, "Times New Roman", serif;
+      font-family: "Cinzel", Georgia, serif;
       font-size: clamp(0.85rem, 2.2vw, 1.5rem);
       font-weight: 700;
-      letter-spacing: 0.08em;
       color: #f2e8d8;
-      max-width: 90%;
-      margin-bottom: clamp(10px, 2vw, 20px);
+      margin-bottom: 16px;
       display: none;
     }
 
     .cover-subtitle.visible { display: block; }
-
-    .cover-hint {
-      font-size: clamp(0.7rem, 1.8vw, 0.9rem);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: rgba(248, 244, 237, 0.85);
-    }
+    .cover-hint { font-size: 0.85rem; text-transform: uppercase; color: rgba(248, 244, 237, 0.85); }
 
     .pdf-page-view {
       position: absolute;
       inset: 0;
-      border-radius: 6px 12px 12px 6px;
       background: #fdfaf5;
       display: none;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 4px;
-      box-shadow: inset 0 10px 18px -12px rgba(0, 0, 0, 0.25);
     }
 
     .pdf-page-view.active { display: flex; }
@@ -220,19 +181,7 @@
       border-radius: 50%;
       font-size: 20px;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s, transform 0.2s;
       z-index: 40;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .nav-arrow:hover:not(:disabled) {
-      background: var(--accent);
-      color: #161412;
-      transform: translateY(-50%) scale(1.08);
     }
 
     .nav-arrow:disabled { opacity: 0.25; cursor: not-allowed; }
@@ -252,7 +201,6 @@
       gap: 6px 8px;
       padding: 8px 10px;
       border: 1px solid rgba(184, 138, 68, 0.25);
-      z-index: 50;
     }
 
     .btn {
@@ -263,23 +211,12 @@
       border-radius: 6px;
       cursor: pointer;
       font-size: 13px;
-      font-weight: 500;
       white-space: nowrap;
-      transition: background 0.2s, color 0.2s;
-      -webkit-tap-highlight-color: transparent;
     }
 
     .btn:hover:not(:disabled) { background: var(--accent); color: #161412; }
     .btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .btn.muted { opacity: 0.65; border-style: dashed; }
-
-    .page-info {
-      font-size: 13px;
-      color: #d8cfc4;
-      min-width: 86px;
-      text-align: center;
-      white-space: nowrap;
-    }
+    .page-info { font-size: 13px; color: #d8cfc4; min-width: 86px; text-align: center; }
 
     .loader {
       position: absolute;
@@ -287,146 +224,72 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
       color: #3b2f24;
       background: rgba(253, 250, 245, 0.92);
-      text-align: center;
-      padding: 0 16px;
       z-index: 5;
     }
 
-    /* Plein écran natif + repli CSS (si l'iframe ou l'app bloque l'API) */
-    html:fullscreen,
-    html:-webkit-full-screen,
-    body.pseudo-fullscreen {
-      position: fixed;
-      inset: 0;
+    /* Plein écran propre sans position:fixed */
+    :fullscreen, :-webkit-full-screen {
       width: 100vw;
-      height: 100dvh;
-      max-width: none;
-      overflow: hidden;
-      background: radial-gradient(circle at center, #2a241f 0%, #12100e 100%) !important;
-      z-index: 999999;
-    }
-
-    html:fullscreen body,
-    html:-webkit-full-screen body,
-    body.pseudo-fullscreen {
+      height: 100vh;
+      background: radial-gradient(circle at center, #2a241f 0%, #12100e 100%);
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: space-between;
+      padding: 16px 24px;
     }
 
-    html:fullscreen .stage,
-    html:-webkit-full-screen .stage,
-    body.pseudo-fullscreen .stage {
+    :fullscreen .stage, :-webkit-full-screen .stage {
       flex: 1 1 auto;
       min-height: 0;
-      width: 100%;
-      padding: 16px 56px;
     }
 
-    html:fullscreen .book-wrapper,
-    html:-webkit-full-screen .book-wrapper,
-    body.pseudo-fullscreen .book-wrapper {
-      max-width: none;
-      width: 100%;
+    :fullscreen .book-wrapper, :-webkit-full-screen .book-wrapper {
       height: 100%;
-      align-items: center;
-    }
-
-    html:fullscreen .page-frame,
-    html:-webkit-full-screen .page-frame,
-    body.pseudo-fullscreen .page-frame {
+      max-width: none;
       width: auto;
-      height: auto;
-      max-width: 100%;
-      max-height: 100%;
     }
 
-    html:fullscreen .toolbar,
-    html:-webkit-full-screen .toolbar,
-    body.pseudo-fullscreen .toolbar {
+    :fullscreen .page-frame, :-webkit-full-screen .page-frame {
+      height: 100%;
+      width: auto;
+      max-width: 90vw;
+    }
+
+    :fullscreen .toolbar, :-webkit-full-screen .toolbar {
       max-width: none;
       width: 100%;
-      margin-top: 0;
-      border-radius: 0;
     }
 
     @media (max-width: 640px) {
-      .stage {
-        padding: 6px 34px 4px 24px;
-      }
-
-      .spiral-binding {
-        width: 16px;
-        margin-right: -7px;
-        padding: 6px 0;
-      }
-
-      .spiral-ring {
-        width: 22px;
-        height: 6px;
-        margin-left: -4px;
-      }
-
-      .spiral-ring::after {
-        width: 4px;
-        height: 4px;
-      }
-
-      .nav-arrow {
-        width: 30px;
-        height: 30px;
-        font-size: 15px;
-      }
-
-      .nav-prev { left: 2px; }
-      .nav-next { right: 2px; }
-
-      .toolbar {
-        margin-top: 4px;
-        padding: 6px;
-        gap: 5px;
-        border-radius: 8px;
-      }
-
-      .btn {
-        padding: 5px 8px;
-        font-size: 12px;
-      }
-
-      .page-info {
-        font-size: 12px;
-        min-width: 74px;
-      }
+      .stage { padding: 6px 34px 4px 24px; }
+      .spiral-binding { width: 16px; margin-right: -7px; }
+      .spiral-ring { width: 22px; height: 6px; margin-left: -4px; }
+      .nav-arrow { width: 30px; height: 30px; font-size: 15px; }
+      .toolbar { gap: 5px; padding: 6px; }
+      .btn { padding: 5px 8px; font-size: 12px; }
     }
   </style>
 </head>
 <body>
-
   <div class="stage" id="stage">
-    <button class="nav-arrow nav-prev" id="prevArrow" title="Page précédente">&#10094;</button>
-
-    <div class="book-wrapper">
+    <button class="nav-arrow nav-prev" id="prevArrow">&#10094;</button>
+    <div class="book-wrapper" id="bookWrapper">
       <div class="spiral-binding" id="spiralBinding" aria-hidden="true"></div>
-
       <div class="page-frame" id="pageFrame">
-        <div class="leather-cover" id="leatherCover" title="Cliquer pour ouvrir l'album">
+        <div class="leather-cover" id="leatherCover">
           <div class="cover-title">ALBUM<br>PHOTO</div>
           <div class="cover-subtitle" id="coverSubtitle"></div>
           <div class="cover-hint">Cliquez pour ouvrir</div>
         </div>
-
         <div class="pdf-page-view" id="pdfPageView">
           <div class="loader" id="loader">Chargement de l'album...</div>
           <canvas id="pdfCanvas"></canvas>
         </div>
       </div>
     </div>
-
-    <button class="nav-arrow nav-next" id="nextArrow" title="Page suivante">&#10095;</button>
+    <button class="nav-arrow nav-next" id="nextArrow">&#10095;</button>
   </div>
 
   <div class="toolbar" id="toolbar">
@@ -434,38 +297,17 @@
     <button class="btn" id="prevBtn">Précédent</button>
     <span class="page-info" id="pageInfo">Couverture</span>
     <button class="btn" id="nextBtn">Suivant</button>
-    <button class="btn" id="soundBtn" title="Activer/couper le bruit de page">Son : ON</button>
-    <button class="btn" id="fullscreenBtn" title="Plein écran">Plein écran</button>
+    <button class="btn" id="soundBtn">Son : ON</button>
+    <button class="btn" id="fullscreenBtn">Plein écran</button>
   </div>
 
   <script>
     const DEFAULT_PDF = 'L_homme_aux_dix_maillots.pdf';
-    const DEFAULT_SUBTITLE = '';
-
-    function getQueryParams() {
-      return new URLSearchParams(window.location.search);
-    }
-
-    function resolvePdfUrl(params) {
-      const raw = (params.get('pdf') || '').trim();
-      if (!raw) return DEFAULT_PDF;
-      if (/^(https?:|data:|javascript:|\/\/)/i.test(raw) || raw.includes('..')) {
-        return null;
-      }
-      if (!/\.pdf(\?.*)?$/i.test(raw)) {
-        return null;
-      }
-      return encodeURI(raw);
-    }
-
-    function resolveSubtitle(params) {
-      const raw = (params.get('subtitle') || DEFAULT_SUBTITLE).trim();
-      return raw.slice(0, 120);
-    }
-
-    const queryParams = getQueryParams();
-    const PDF_URL = resolvePdfUrl(queryParams);
-    const SUBTITLE = resolveSubtitle(queryParams);
+    const params = new URLSearchParams(window.location.search);
+    const rawPdf = (params.get('pdf') || '').trim();
+    const PDF_URL = !rawPdf ? DEFAULT_PDF :
+      (/^(https?:|data:|javascript:|\/\/)/i.test(rawPdf) || rawPdf.includes('..') || !/\.pdf(\?.*)?$/i.test(rawPdf) ? null : encodeURI(rawPdf));
+    const SUBTITLE = (params.get('subtitle') || '').trim().slice(0, 120);
 
     const coverSubtitleEl = document.getElementById('coverSubtitle');
     if (SUBTITLE) {
@@ -474,66 +316,31 @@
       document.title = `Album Photo - ${SUBTITLE}`;
     }
 
-    let audioCtx = null;
-    let soundEnabled = true;
-    let noiseBuffer = null;
-
-    function getAudioContext() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return null;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
-      }
-      if (!noiseBuffer && audioCtx) {
-        const length = Math.floor(audioCtx.sampleRate * 0.6);
-        noiseBuffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < length; i++) {
-          const grain = Math.sin(i * 0.045) * 0.15;
-          data[i] = (Math.random() * 2 - 1) * (0.85 + grain);
-        }
-      }
-      return audioCtx;
-    }
-
+    let audioCtx = null, soundEnabled = true, noiseBuffer = null;
     function playPageTurnSound(direction = 'next', isCover = false) {
       if (!soundEnabled) return;
-      const ctxAudio = getAudioContext();
-      if (!ctxAudio || !noiseBuffer) return;
-
-      const now = ctxAudio.currentTime;
-      const duration = isCover ? 0.34 : 0.24;
-
-      const src = ctxAudio.createBufferSource();
-      src.buffer = noiseBuffer;
-
-      const filter = ctxAudio.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.Q.value = isCover ? 0.9 : 1.35;
-      if (direction === 'next') {
-        filter.frequency.setValueAtTime(isCover ? 650 : 1200, now);
-        filter.frequency.exponentialRampToValueAtTime(isCover ? 1650 : 2800, now + duration * 0.55);
-        filter.frequency.exponentialRampToValueAtTime(520, now + duration);
-      } else {
-        filter.frequency.setValueAtTime(2500, now);
-        filter.frequency.exponentialRampToValueAtTime(900, now + duration);
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      if (!audioCtx) audioCtx = new AudioContextClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (!noiseBuffer) {
+        noiseBuffer = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.4), audioCtx.sampleRate);
+        const d = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * 0.85;
       }
-
-      const gain = ctxAudio.createGain();
-      const peak = isCover ? 0.38 : 0.26;
+      const now = audioCtx.currentTime, duration = isCover ? 0.32 : 0.22;
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuffer;
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(direction === 'next' ? 1200 : 2400, now);
+      filter.frequency.exponentialRampToValueAtTime(direction === 'next' ? 2600 : 900, now + duration);
+      const gain = audioCtx.createGain();
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(peak, now + 0.035);
-      gain.gain.exponentialRampToValueAtTime(0.05, now + duration * 0.65);
+      gain.gain.linearRampToValueAtTime(isCover ? 0.32 : 0.22, now + 0.03);
       gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
-
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctxAudio.destination);
-      src.start(now);
-      src.stop(now + duration + 0.02);
+      src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+      src.start(now); src.stop(now + duration + 0.02);
     }
 
     const spiralBinding = document.getElementById('spiralBinding');
@@ -541,27 +348,23 @@
     const stageEl = document.getElementById('stage');
     const toolbarEl = document.getElementById('toolbar');
 
-    function isAnyFullscreen() {
-      return Boolean(
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.body.classList.contains('pseudo-fullscreen')
-      );
-    }
-
+    let lastHeight = 0;
     function notifyParentHeight() {
-      if (isAnyFullscreen()) return;
+      if (document.fullscreenElement || document.webkitFullscreenElement) return;
       const h = stageEl.offsetHeight + toolbarEl.offsetHeight + 8;
-      if (window.parent && window.parent !== window && h > 0) {
-        window.parent.postMessage({ type: 'flipbook-height', height: h }, '*');
+      if (h > 180 && h < 1400 && Math.abs(h - lastHeight) > 4) {
+        lastHeight = h;
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'flipbook-height', height: h }, '*');
+        }
       }
     }
 
     function rebuildSpiralRings() {
-      const frameHeight = pageFrame.clientHeight || 220;
+      const h = pageFrame.clientHeight || 220;
       const spacing = window.innerWidth <= 640 ? 14 : 20;
-      const count = Math.max(5, Math.min(34, Math.floor((frameHeight - 12) / spacing)));
-      spiralBinding.style.height = `${frameHeight}px`;
+      const count = Math.max(5, Math.min(34, Math.floor((h - 12) / spacing)));
+      spiralBinding.style.height = `${h}px`;
       spiralBinding.replaceChildren();
       for (let i = 0; i < count; i++) {
         const ring = document.createElement('div');
@@ -571,25 +374,17 @@
       notifyParentHeight();
     }
 
-    const resizeObserver = new ResizeObserver(() => rebuildSpiralRings());
-    resizeObserver.observe(pageFrame);
-    window.addEventListener('resize', rebuildSpiralRings);
-    window.addEventListener('load', notifyParentHeight);
+    window.addEventListener('resize', () => requestAnimationFrame(rebuildSpiralRings));
+    window.addEventListener('load', () => setTimeout(rebuildSpiralRings, 120));
 
-    pdfjsLib.GlobalWorkerOptions.workerSrc =
-      'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-
-    let pdfDoc = null;
-    let currentPage = 0;
-    let isAnimating = false;
-
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    let pdfDoc = null, currentPage = 0, isAnimating = false;
     const leatherCover = document.getElementById('leatherCover');
     const pdfPageView = document.getElementById('pdfPageView');
     const canvas = document.getElementById('pdfCanvas');
     const ctx = canvas.getContext('2d');
     const loader = document.getElementById('loader');
     const pageInfo = document.getElementById('pageInfo');
-
     const coverBtn = document.getElementById('coverBtn');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
@@ -600,152 +395,82 @@
 
     function updateUI() {
       const total = pdfDoc ? pdfDoc.numPages : '?';
-      const atStart = currentPage <= 0;
-      const atEnd = pdfDoc ? currentPage >= pdfDoc.numPages : true;
-
-      coverBtn.disabled = atStart;
-      prevBtn.disabled = atStart;
-      prevArrow.disabled = atStart;
-      nextBtn.disabled = atEnd;
-      nextArrow.disabled = atEnd;
-
-      pageInfo.textContent = currentPage === 0
-        ? 'Couverture'
-        : `Page ${currentPage} / ${total}`;
-    }
-
-    function applyPageAspectRatio(width, height) {
-      if (width > 0 && height > 0) {
-        pageFrame.style.aspectRatio = `${width} / ${height}`;
-        requestAnimationFrame(rebuildSpiralRings);
-      }
+      coverBtn.disabled = prevBtn.disabled = prevArrow.disabled = currentPage <= 0;
+      nextBtn.disabled = nextArrow.disabled = pdfDoc ? currentPage >= pdfDoc.numPages : true;
+      pageInfo.textContent = currentPage === 0 ? 'Couverture' : `Page ${currentPage} / ${total}`;
     }
 
     function renderPdfPage(num) {
       return pdfDoc.getPage(num).then((page) => {
         const viewport = page.getViewport({ scale: 2.0 });
-        applyPageAspectRatio(viewport.width, viewport.height);
+        pageFrame.style.aspectRatio = `${viewport.width} / ${viewport.height}`;
         canvas.height = viewport.height;
         canvas.width = viewport.width;
         return page.render({ canvasContext: ctx, viewport }).promise.then(() => {
           loader.style.display = 'none';
-          notifyParentHeight();
+          rebuildSpiralRings();
         });
       });
     }
 
-    function showPageContent(targetPage) {
-      if (targetPage === 0) {
-        leatherCover.style.display = 'flex';
-        pdfPageView.classList.remove('active');
-        notifyParentHeight();
-        return Promise.resolve();
-      } else {
-        leatherCover.style.display = 'none';
-        pdfPageView.classList.add('active');
-        return renderPdfPage(targetPage);
-      }
-    }
-
     function turnToPage(targetPage) {
-      if (isAnimating || targetPage === currentPage) return;
-      if (targetPage < 0) return;
+      if (isAnimating || targetPage === currentPage || targetPage < 0) return;
       if (pdfDoc && targetPage > pdfDoc.numPages) return;
-
       isAnimating = true;
-      const direction = targetPage > currentPage ? 'next' : 'prev';
-      const isCover = currentPage === 0 || targetPage === 0;
-      const outClass = direction === 'next' ? 'turn-next-out' : 'turn-prev-out';
-      const inClass = direction === 'next' ? 'turn-next-in' : 'turn-prev-in';
-
-      playPageTurnSound(direction, isCover);
-      pageFrame.classList.add(outClass);
-
+      const dir = targetPage > currentPage ? 'next' : 'prev';
+      playPageTurnSound(dir, currentPage === 0 || targetPage === 0);
+      pageFrame.classList.add(dir === 'next' ? 'turn-next-out' : 'turn-prev-out');
       setTimeout(() => {
         currentPage = targetPage;
         updateUI();
-
-        showPageContent(currentPage).finally(() => {
-          pageFrame.classList.remove(outClass);
-          pageFrame.classList.add(inClass);
-
-          requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              pageFrame.classList.remove(inClass);
-              setTimeout(() => {
-                isAnimating = false;
-                notifyParentHeight();
-              }, 380);
-            });
-          });
-        });
+        const done = () => {
+          pageFrame.classList.remove('turn-next-out', 'turn-prev-out');
+          pageFrame.classList.add(dir === 'next' ? 'turn-next-in' : 'turn-prev-in');
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            pageFrame.classList.remove('turn-next-in', 'turn-prev-in');
+            setTimeout(() => { isAnimating = false; rebuildSpiralRings(); }, 380);
+          }));
+        };
+        if (currentPage === 0) {
+          leatherCover.style.display = 'flex';
+          pdfPageView.classList.remove('active');
+          rebuildSpiralRings();
+          done();
+        } else {
+          leatherCover.style.display = 'none';
+          pdfPageView.classList.add('active');
+          renderPdfPage(currentPage).finally(done);
+        }
       }, 340);
     }
 
-    function goPrev() { turnToPage(currentPage - 1); }
-    function goNext() { turnToPage(currentPage + 1); }
-
-    leatherCover.addEventListener('click', goNext);
+    leatherCover.addEventListener('click', () => turnToPage(currentPage + 1));
     coverBtn.addEventListener('click', () => turnToPage(0));
-    prevBtn.addEventListener('click', goPrev);
-    prevArrow.addEventListener('click', goPrev);
-    nextBtn.addEventListener('click', goNext);
-    nextArrow.addEventListener('click', goNext);
+    prevBtn.addEventListener('click', () => turnToPage(currentPage - 1));
+    prevArrow.addEventListener('click', () => turnToPage(currentPage - 1));
+    nextBtn.addEventListener('click', () => turnToPage(currentPage + 1));
+    nextArrow.addEventListener('click', () => turnToPage(currentPage + 1));
 
     soundBtn.addEventListener('click', () => {
       soundEnabled = !soundEnabled;
       soundBtn.textContent = soundEnabled ? 'Son : ON' : 'Son : OFF';
-      soundBtn.classList.toggle('muted', !soundEnabled);
-      if (soundEnabled) {
-        playPageTurnSound('next', false);
-      }
+      if (soundEnabled) playPageTurnSound('next', false);
     });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft') goPrev();
-      if (e.key === 'ArrowRight') goNext();
-      if (e.key === 'Escape' && document.body.classList.contains('pseudo-fullscreen')) {
-        document.body.classList.remove('pseudo-fullscreen');
-        requestAnimationFrame(rebuildSpiralRings);
-      }
-    });
-
-    function togglePseudoFullscreen() {
-      document.body.classList.toggle('pseudo-fullscreen');
-      requestAnimationFrame(rebuildSpiralRings);
-    }
 
     fullscreenBtn.addEventListener('click', () => {
-      const el = document.documentElement;
-      const nativeFs = document.fullscreenElement || document.webkitFullscreenElement;
-
-      if (document.body.classList.contains('pseudo-fullscreen')) {
-        togglePseudoFullscreen();
-        return;
-      }
-
-      if (!nativeFs) {
-        const req = el.requestFullscreen || el.webkitRequestFullscreen;
-        if (req) {
-          Promise.resolve(req.call(el)).catch(() => togglePseudoFullscreen());
-        } else {
-          togglePseudoFullscreen();
-        }
+      const target = document.documentElement;
+      const fs = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fs) {
+        const req = target.requestFullscreen || target.webkitRequestFullscreen;
+        if (req) req.call(target).catch(() => {});
       } else {
         const exit = document.exitFullscreen || document.webkitExitFullscreen;
-        if (exit) {
-          Promise.resolve(exit.call(document)).catch(() => togglePseudoFullscreen());
-        }
+        if (exit) exit.call(document).catch(() => {});
       }
     });
 
     ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => {
-      document.addEventListener(ev, () => {
-        requestAnimationFrame(() => {
-          rebuildSpiralRings();
-          if (!isAnyFullscreen()) notifyParentHeight();
-        });
-      });
+      document.addEventListener(ev, () => setTimeout(rebuildSpiralRings, 80));
     });
 
     updateUI();
@@ -757,13 +482,13 @@
       pdfjsLib.getDocument(PDF_URL).promise.then((doc) => {
         pdfDoc = doc;
         updateUI();
-        doc.getPage(1).then((firstPage) => {
-          const vp = firstPage.getViewport({ scale: 1 });
-          applyPageAspectRatio(vp.width, vp.height);
+        doc.getPage(1).then((p) => {
+          const vp = p.getViewport({ scale: 1 });
+          pageFrame.style.aspectRatio = `${vp.width} / ${vp.height}`;
+          rebuildSpiralRings();
         }).catch(() => {});
-      }).catch((err) => {
-        loader.textContent = "Erreur de chargement du PDF. Vérifiez le nom du fichier dans le dossier.";
-        console.error(err);
+      }).catch(() => {
+        loader.textContent = "Erreur de chargement du PDF.";
       });
     }
   </script>
