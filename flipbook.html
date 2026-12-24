@@ -89,7 +89,8 @@
 
     .page-frame {
       position: relative;
-      width: 100%;
+      width: min(100%, 720px);
+      height: auto;
       max-width: 860px;
       aspect-ratio: 16 / 10;
       transform-origin: left center;
@@ -99,11 +100,6 @@
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35), 3px 0 0 #3d2c1e, 6px 2px 0 #d9cfc1;
       background: #fdfaf5;
       transition: transform 0.65s cubic-bezier(0.645, 0.045, 0.355, 1), opacity 0.35s ease, filter 0.35s ease;
-    }
-
-    body:not(.is-fullscreen) .page-frame {
-      max-height: none;
-      width: min(100%, 720px);
     }
 
     .page-frame.turn-next-out { transform: rotateY(-82deg) skewY(-2deg); opacity: 0.25; filter: brightness(0.65); }
@@ -235,7 +231,6 @@
       z-index: 5;
     }
 
-    /* Plein écran (natif ou repli) : occupe tout l'écran avec barre ancrée en bas */
     html.is-fullscreen,
     html.is-fullscreen body {
       width: 100vw;
@@ -367,6 +362,15 @@
     const stageEl = document.getElementById('stage');
     const toolbarEl = document.getElementById('toolbar');
 
+    let pdfAspectRatio = 16 / 10;
+
+    function applyFrameRatio(ratio) {
+      if (ratio > 0.4 && ratio < 3.0) {
+        pdfAspectRatio = ratio;
+        pageFrame.style.aspectRatio = String(ratio);
+      }
+    }
+
     function isFsActive() {
       return Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.documentElement.classList.contains('pseudo-fs'));
     }
@@ -374,8 +378,10 @@
     let lastHeight = 0;
     function notifyParentHeight() {
       if (isFsActive()) return;
-      const h = stageEl.offsetHeight + toolbarEl.offsetHeight + 12;
-      if (h > 180 && h < 1400 && Math.abs(h - lastHeight) > 4) {
+      const frameH = Math.round(pageFrame.getBoundingClientRect().height) || 360;
+      const clampedFrameH = pdfAspectRatio >= 1 ? Math.min(frameH, 540) : frameH;
+      const h = clampedFrameH + toolbarEl.offsetHeight + 24;
+      if (h > 180 && h < 1200 && Math.abs(h - lastHeight) > 4) {
         lastHeight = h;
         if (window.parent && window.parent !== window) {
           window.parent.postMessage({ type: 'flipbook-height', height: h }, '*');
@@ -426,7 +432,7 @@
     function renderPdfPage(num) {
       return pdfDoc.getPage(num).then((page) => {
         const viewport = page.getViewport({ scale: 2.0 });
-        pageFrame.style.aspectRatio = `${viewport.width} / ${viewport.height}`;
+        applyFrameRatio(viewport.width / viewport.height);
         canvas.height = viewport.height;
         canvas.width = viewport.width;
         return page.render({ canvasContext: ctx, viewport }).promise.then(() => {
@@ -483,16 +489,22 @@
     function syncFsClass() {
       const nativeActive = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
       const pseudoActive = document.documentElement.classList.contains('pseudo-fs');
-      document.documentElement.classList.toggle('is-fullscreen', nativeActive || pseudoActive);
-      document.body.classList.toggle('is-fullscreen', nativeActive || pseudoActive);
+      const active = nativeActive || pseudoActive;
+      document.documentElement.classList.toggle('is-fullscreen', active);
+      document.body.classList.toggle('is-fullscreen', active);
       lastHeight = 0;
-      if (!nativeActive && !pseudoActive && window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'flipbook-exit-fullscreen' }, '*');
+
+      if (!active) {
+        pageFrame.style.height = '';
+        applyFrameRatio(pdfAspectRatio);
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'flipbook-exit-fullscreen' }, '*');
+        }
       }
       setTimeout(() => {
         rebuildSpiralRings();
         notifyParentHeight();
-      }, 150);
+      }, 500);
     }
 
     fullscreenBtn.addEventListener('click', () => {
@@ -542,7 +554,7 @@
         updateUI();
         doc.getPage(1).then((p) => {
           const vp = p.getViewport({ scale: 1 });
-          pageFrame.style.aspectRatio = `${vp.width} / ${vp.height}`;
+          applyFrameRatio(vp.width / vp.height);
           rebuildSpiralRings();
         }).catch(() => {});
       }).catch(() => {
